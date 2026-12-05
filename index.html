@@ -170,6 +170,32 @@ h2{margin:2px 0 14px;font-size:24px;letter-spacing:.06em;font-weight:900}
 .go-grid small{display:block;font-size:10px;color:var(--muted);letter-spacing:.12em;font-weight:700}
 .go-grid b{font-size:18px;display:inline-flex;align-items:center;gap:5px}
 .foot{color:#5d6b8a;font-size:11px;margin-top:8px}
+/* nickname + leaderboard */
+input.txt{width:100%;min-height:50px;border-radius:14px;border:1px solid rgba(34,229,255,.35);background:rgba(0,0,0,.3);
+  color:#fff;font-size:17px;font-weight:700;padding:0 14px;outline:none;font-family:inherit;
+  -webkit-user-select:text;user-select:text;touch-action:manipulation}
+input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.18)}
+.name-box{background:linear-gradient(135deg,rgba(34,229,255,.12),rgba(255,182,39,.08));border:1px solid var(--line);
+  border-radius:18px;padding:14px;margin:10px 0 4px;text-align:left}
+.name-box b{display:block;font-size:16px;margin-bottom:2px}
+.name-box p{margin:0 0 10px;color:var(--muted);font-size:13px}
+.name-box .row2 .btn{min-height:48px;font-size:15px}
+.name-err{color:#ff8da1;font-size:12px;min-height:16px;margin-top:4px}
+.rank-line{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin:8px 0 2px;
+  border-radius:14px;border:1px solid rgba(34,229,255,.25);background:rgba(34,229,255,.07);color:var(--text);
+  font-weight:800;font-size:15px}
+.rank-line .mut{color:var(--muted);font-weight:600;font-size:13px}
+.lb-me{background:rgba(34,229,255,.08);border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:10px;
+  font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lb-list{list-style:none;margin:0 0 8px;padding:0;text-align:left}
+.lb-list li{display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);font-size:15px}
+.lb-list li.me{background:rgba(34,229,255,.12);border-radius:12px;border-bottom-color:transparent}
+.lb-list .rk{width:34px;text-align:center;font-weight:900;color:var(--muted);flex:none}
+.lb-list .dot{width:12px;height:12px;border-radius:4px;flex:none;box-shadow:0 0 6px currentColor}
+.lb-list .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.lb-list .nm small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+.lb-list .sc{font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums}
+.lb-msg{color:var(--muted);padding:24px 8px;font-size:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -222,7 +248,10 @@ h2{margin:2px 0 14px;font-size:24px;letter-spacing:.06em;font-weight:900}
         <button class="btn ghost" id="btnGarage">🚗 Garage</button>
         <button class="btn ghost" id="btnSettings">⚙️ Settings</button>
       </div>
-      <button class="btn ghost" id="btnHow">❓ How to Play</button>
+      <div class="row2">
+        <button class="btn ghost" id="btnLb">🏆 Leaderboard</button>
+        <button class="btn ghost" id="btnHow">❓ How to Play</button>
+      </div>
       <button class="btn amber hidden" id="btnInstall">⬇ Install App</button>
     </div>
   </section>
@@ -248,6 +277,12 @@ h2{margin:2px 0 14px;font-size:24px;letter-spacing:.06em;font-weight:900}
         <button data-steer="buttons">◀ ▶ Buttons</button>
       </div>
       <div class="note" id="steerNote"></div>
+      <div style="text-align:left;font-weight:800;margin-top:12px">Leaderboard nickname</div>
+      <div class="row2" style="margin-top:6px">
+        <input class="txt" id="setName" maxlength="16" placeholder="Your nickname" autocomplete="off" enterkeyhint="done">
+        <button class="btn" id="btnSetName" style="width:auto;padding:0 18px;min-height:50px">Save</button>
+      </div>
+      <div class="name-err" id="setNameErr"></div>
       <div class="set-row"><span>🔊 Sound</span><button class="switch" id="swSound" aria-label="Sound"></button></div>
       <div class="set-row"><span>📳 Vibration</span><button class="switch" id="swVibe" aria-label="Vibration"></button></div>
       <button class="btn danger" id="btnReset" style="margin-top:14px">Reset progress</button>
@@ -267,9 +302,23 @@ h2{margin:2px 0 14px;font-size:24px;letter-spacing:.06em;font-weight:900}
         <li><i>⚡</i><div><b>Nitro:</b> 2× speed and 2× score, and you smash through traffic.</div></li>
         <li><i>🛡️</i><div><b>Shield</b> blocks one crash. <b>🧲 Magnet</b> pulls in coins.</div></li>
         <li><i>🌆</i><div>Drive further to unlock 5 levels: City, Neon Night, Desert, Snow, Rain.</div></li>
+        <li><i>🏆</i><div><b>Leaderboard:</b> pick a nickname after your first game to join the global Top 50. Offline scores upload later.</div></li>
         <li><i>📲</i><div><b>Install:</b> Android Chrome menu → "Add to Home screen". iPhone Safari → Share → "Add to Home Screen".</div></li>
       </ul>
       <button class="btn ghost" data-back>← Back</button>
+    </div>
+  </section>
+
+  <!-- ===== LEADERBOARD ===== -->
+  <section class="screen" id="sLb">
+    <div class="panel">
+      <h2>🏆 TOP 50</h2>
+      <div class="lb-me" id="lbMe"></div>
+      <ul class="lb-list" id="lbList"></ul>
+      <div class="row2">
+        <button class="btn ghost" id="btnLbRefresh">↻ Refresh</button>
+        <button class="btn ghost" id="btnLbBack">← Back</button>
+      </div>
     </div>
   </section>
 
@@ -296,6 +345,17 @@ h2{margin:2px 0 14px;font-size:24px;letter-spacing:.06em;font-weight:900}
         <div><small>DISTANCE</small><b id="goDist">0 m</b></div>
         <div><small>LEVEL</small><b id="goLevel">City Day</b></div>
       </div>
+      <div class="name-box hidden" id="nameBox">
+        <b>🌍 Join the global leaderboard!</b>
+        <p>Pick a nickname to see how you rank against other players.</p>
+        <input class="txt" id="nameInput" maxlength="16" placeholder="Nickname (2–16 letters)" autocomplete="off" enterkeyhint="done">
+        <div class="name-err" id="nameErr"></div>
+        <div class="row2">
+          <button class="btn" id="btnNameSave">Save &amp; Submit</button>
+          <button class="btn ghost" id="btnNameSkip">Not now</button>
+        </div>
+      </div>
+      <button class="rank-line hidden" id="rankLine"></button>
       <button class="btn big" id="btnAgain">↻&nbsp; Play Again</button>
       <div class="row2">
         <button class="btn amber" id="btnShare">📤 Share</button>
@@ -343,7 +403,12 @@ const CONFIG = {
   kmhPerUnit: 0.2,
   levelLength: 1200,      // meters per level
   fourLaneFromLevel: 2,   // level index where the road becomes 4 lanes
-  maxLaneWidth: 150
+  maxLaneWidth: 150,
+  // Online leaderboard (Supabase "gvs" project, schema highway_rush; publishable key is safe in the browser)
+  supabaseUrl: 'https://odmemwedybgmbtibzgrg.supabase.co',
+  supabaseKey: 'sb_publishable_i2gXKKl7Xs5IiOZ8eOv_xA_Ihnam40U',
+  leaderboardSize: 50,
+  netTimeout: 8000        // ms before a leaderboard request gives up
 };
 
 const LEVELS = [
@@ -378,7 +443,8 @@ const NEON_COLORS = ['#22e5ff','#ff3df2','#ffd23f','#7cff6b'];
 const Store = {
   key: 'highwayRush.v1',
   data: null,
-  defaults(){ return { best:0, coins:0, owned:['rookie'], car:'rookie', steer:'tap', sound:true, vibe:true, maxLevel:0, startLevel:0, games:0 }; },
+  defaults(){ return { best:0, coins:0, owned:['rookie'], car:'rookie', steer:'tap', sound:true, vibe:true, maxLevel:0, startLevel:0, games:0,
+    nickname:'', askedName:false, playerId:'', onlineEntry:null, pending:null, lastRank:null }; },
   load(){
     try { this.data = Object.assign(this.defaults(), JSON.parse(localStorage.getItem(this.key) || '{}')); }
     catch(e){ this.data = this.defaults(); }
@@ -387,7 +453,10 @@ const Store = {
     this.data.startLevel = Math.min(this.data.startLevel|0, this.data.maxLevel|0);
   },
   save(){ try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch(e){} },
-  reset(){ this.data = this.defaults(); this.save(); }
+  reset(){ // keeps online identity so the player's leaderboard row stays theirs
+    const keep = { playerId:this.data.playerId, nickname:this.data.nickname, askedName:this.data.askedName, onlineEntry:this.data.onlineEntry, lastRank:this.data.lastRank };
+    this.data = Object.assign(this.defaults(), keep); this.save();
+  }
 };
 Store.load();
 
@@ -592,6 +661,7 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 });
 
 document.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return; // typing a nickname
   const k = e.key;
   if (['ArrowLeft','ArrowRight',' ','ArrowUp','ArrowDown'].includes(k)) e.preventDefault();
   if (e.repeat) return;
@@ -1356,6 +1426,7 @@ function endGame(){
   $('goRecord').classList.toggle('hidden', !rec);
   setHud(false); showScreen('sOver');
   rec ? Sfx.record() : Sfx.over();
+  onlineAfterGame({ score, car:d.car, level:G.level, distance:Math.floor(G.dist) });
 }
 function goHome(){
   Sfx.engineStop();
@@ -1431,12 +1502,145 @@ function refreshSettings(){
   const d = Store.data;
   document.querySelectorAll('#steerSeg button').forEach(b => b.classList.toggle('on', b.dataset.steer === d.steer));
   $('steerNote').textContent = STEER_NOTE[d.steer];
+  $('setName').value = d.nickname || ''; $('setNameErr').textContent = '';
   $('swSound').classList.toggle('on', d.sound);
   $('swVibe').classList.toggle('on', d.vibe);
   resetArmed = false; $('btnReset').textContent = 'Reset progress';
 }
 function applySteer(){ $('controls').classList.toggle('show', Store.data.steer === 'buttons'); requestAnimationFrame(resize); }
 function applySound(){ Sfx.setMuted(!Store.data.sound); $('btnMute').textContent = Store.data.sound ? '🔊' : '🔇'; }
+
+/* =========================================================
+   12b. ONLINE LEADERBOARD — Supabase RPC, offline-safe
+   ========================================================= */
+const CAR_COLOR = Object.fromEntries(CARS.map(c => [c.id, c.color]));
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+function cleanName(s){ return String(s || '').replace(/[\u0000-\u001f<>"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+
+const Online = {
+  playerId(){
+    const d = Store.data;
+    if (!d.playerId){
+      d.playerId = (crypto.randomUUID ? crypto.randomUUID() :
+        'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+      Store.save();
+    }
+    return d.playerId;
+  },
+  async rpc(fn, body){
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), CONFIG.netTimeout);
+    try {
+      const r = await fetch(`${CONFIG.supabaseUrl}/rest/v1/rpc/${fn}`, {
+        method:'POST', signal:ctl.signal,
+        headers:{ 'apikey':CONFIG.supabaseKey, 'Content-Type':'application/json' },
+        body:JSON.stringify(body)
+      });
+      if (!r.ok){ const err = new Error('HTTP ' + r.status); err.status = r.status; throw err; }
+      return await r.json();
+    } finally { clearTimeout(tm); }
+  },
+  // Sends the entry; if offline, keeps it as "pending" and retries later.
+  async submit(entry){
+    const d = Store.data;
+    if (!d.nickname || !entry) return null;
+    try {
+      const res = await this.rpc('highway_rush_submit_score', {
+        p_player:this.playerId(), p_name:d.nickname, p_score:entry.score,
+        p_car:entry.car, p_level:entry.level, p_distance:entry.distance
+      });
+      if (!d.onlineEntry || entry.score >= d.onlineEntry.score) d.onlineEntry = entry;
+      if (d.pending && d.pending.score <= entry.score) d.pending = null;
+      d.lastRank = res; Store.save();
+      return res;
+    } catch(e){
+      if (e.status && e.status >= 400 && e.status < 500){ d.pending = null; Store.save(); return null; } // rejected, don't retry forever
+      if (!d.pending || entry.score > d.pending.score){ d.pending = entry; Store.save(); }
+      return null;
+    }
+  },
+  async flush(){ const d = Store.data; if (d.pending && d.nickname) return this.submit(d.pending); return null; },
+  async top(){ return this.rpc('highway_rush_top', { p_player:this.playerId(), p_limit:CONFIG.leaderboardSize }); }
+};
+
+/* ---------- Game Over: nickname + rank ---------- */
+function bestEntry(){
+  const d = Store.data, cands = [d.pending, d.onlineEntry].filter(Boolean);
+  return cands.sort((a, b) => b.score - a.score)[0] || null;
+}
+function showRankLine(state, res){
+  const el = $('rankLine'); el.classList.remove('hidden');
+  if (state === 'loading') el.innerHTML = '🌍 Updating global rank…';
+  else if (state === 'offline') el.innerHTML = '📴 Offline. Score saved, will upload later <span class="mut">· View</span>';
+  else if (res && res.rank) el.innerHTML = `🌍 Global rank <b style="color:var(--amber)">#${res.rank}</b> <span class="mut">of ${Number(res.total).toLocaleString()} · View</span>`;
+  else el.innerHTML = '🏆 View leaderboard';
+}
+async function onlineAfterGame(entry){
+  const d = Store.data;
+  $('nameBox').classList.add('hidden'); $('rankLine').classList.add('hidden');
+  const better = entry.score > 0 && (!d.onlineEntry || entry.score > d.onlineEntry.score);
+  if (!d.nickname){
+    if (better && (!d.pending || entry.score > d.pending.score)){ d.pending = entry; Store.save(); }
+    if (!d.askedName && entry.score > 0){
+      $('nameInput').value = ''; $('nameErr').textContent = '';
+      $('nameBox').classList.remove('hidden');
+    } else showRankLine('view');
+    return;
+  }
+  if (!better){
+    showRankLine('view', d.lastRank);
+    await Online.flush();
+    if (G.state === 'over' && d.lastRank) showRankLine('rank', d.lastRank);
+    return;
+  }
+  showRankLine('loading');
+  const res = await Online.submit(entry);
+  if (G.state !== 'over') return;
+  res ? showRankLine('rank', res) : showRankLine('offline');
+}
+async function saveNickname(raw, errEl){
+  const n = cleanName(raw);
+  if (n.length < 2){ errEl.textContent = 'Please use at least 2 letters.'; return false; }
+  const d = Store.data;
+  d.nickname = n; d.askedName = true; Store.save();
+  errEl.textContent = '';
+  const e = bestEntry();
+  if (e) Online.submit(e).then(res => { if (G.state === 'over' && !$('rankLine').classList.contains('hidden')) res ? showRankLine('rank', res) : showRankLine('offline'); });
+  return true;
+}
+
+/* ---------- Leaderboard screen ---------- */
+let lbReturn = 'sHome';
+function openLeaderboard(from){ lbReturn = from; Sfx.click(); showScreen('sLb'); loadLeaderboard(); }
+async function loadLeaderboard(){
+  const d = Store.data, list = $('lbList'), me = $('lbMe');
+  me.innerHTML = d.nickname
+    ? `<span>👤 <b>${esc(d.nickname)}</b></span><span style="color:var(--muted)">Loading…</span>`
+    : `<span>Set a nickname to join the board</span><button class="btn" id="lbSetName" style="width:auto;min-height:38px;margin:0;padding:0 14px;font-size:14px">Set name</button>`;
+  const sn = $('lbSetName'); if (sn) sn.onclick = () => { Sfx.click(); refreshSettings(); showScreen('sSettings'); setTimeout(() => $('setName').focus(), 50); };
+  list.innerHTML = '<div class="lb-msg">Loading leaderboard…</div>';
+  if (!navigator.onLine){ list.innerHTML = '<div class="lb-msg">📴 You are offline.<br>The leaderboard needs internet. The game still works offline.</div>'; if (d.nickname) me.lastElementChild.textContent = ''; return; }
+  try {
+    await Online.flush();
+    const r = await Online.top();
+    const rows = r.top || [];
+    if (!rows.length) list.innerHTML = '<div class="lb-msg">No scores yet. Be the first on the board! 🏁</div>';
+    else list.innerHTML = rows.map(x => {
+      const medal = x.rank === 1 ? '🥇' : x.rank === 2 ? '🥈' : x.rank === 3 ? '🥉' : '#' + x.rank;
+      const car = CARS.find(c => c.id === x.car) || CARS[0];
+      return `<li class="${x.me ? 'me' : ''}"><span class="rk">${medal}</span><span class="dot" style="background:${car.color};color:${car.color}"></span>` +
+        `<span class="nm">${esc(x.name)}${x.me ? ' (you)' : ''}<small>${esc(car.name)} · ${esc((LEVELS[x.level] || LEVELS[0]).name)}</small></span>` +
+        `<span class="sc">${Number(x.score).toLocaleString()}</span></li>`;
+    }).join('');
+    if (d.nickname){
+      me.lastElementChild.innerHTML = r.me
+        ? `Rank <b style="color:var(--amber)">#${r.me.rank}</b> · ${Number(r.me.score).toLocaleString()} <span style="color:var(--muted)">of ${Number(r.total).toLocaleString()}</span>`
+        : 'Play a game to get ranked';
+    }
+  } catch(e){
+    list.innerHTML = '<div class="lb-msg">⚠️ Could not load the leaderboard.<br>Check your internet and tap Refresh.</div>';
+    if (d.nickname) me.lastElementChild.textContent = '';
+  }
+}
 
 /* ---------- Share ---------- */
 async function shareScore(){
@@ -1470,6 +1674,31 @@ $('btnShare').onclick = shareScore;
 $('btnGarage').onclick = () => { Sfx.click(); buildGarage(); showScreen('sGarage'); };
 $('btnSettings').onclick = () => { Sfx.click(); refreshSettings(); showScreen('sSettings'); };
 $('btnHow').onclick = () => { Sfx.click(); showScreen('sHow'); };
+$('btnLb').onclick = () => openLeaderboard('sHome');
+$('rankLine').onclick = () => openLeaderboard('sOver');
+$('btnLbRefresh').onclick = () => { Sfx.click(); loadLeaderboard(); };
+$('btnLbBack').onclick = () => { Sfx.click(); if (lbReturn === 'sHome') refreshHome(); showScreen(lbReturn); };
+const doNameSave = async () => {
+  Sfx.click();
+  if (await saveNickname($('nameInput').value, $('nameErr'))){
+    $('nameInput').blur(); $('nameBox').classList.add('hidden'); showRankLine('loading');
+    toast('Welcome, ' + Store.data.nickname + '!');
+  }
+};
+$('btnNameSave').onclick = doNameSave;
+$('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') doNameSave(); });
+$('btnNameSkip').onclick = () => {
+  Sfx.click(); Store.data.askedName = true; Store.save();
+  $('nameBox').classList.add('hidden'); showRankLine('view');
+  toast('You can set a nickname anytime in Settings');
+};
+const doSetName = async () => {
+  Sfx.click();
+  if (await saveNickname($('setName').value, $('setNameErr'))){ $('setName').blur(); toast('Nickname saved: ' + Store.data.nickname); }
+};
+$('btnSetName').onclick = doSetName;
+$('setName').addEventListener('keydown', e => { if (e.key === 'Enter') doSetName(); });
+window.addEventListener('online', () => Online.flush());
 $('lvlPrev').onclick = () => changeStartLevel(-1);
 $('lvlNext').onclick = () => changeStartLevel(1);
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { Sfx.click(); refreshHome(); showScreen('sHome'); });
@@ -1552,6 +1781,7 @@ function boot(){
   resetWorld(Store.data.startLevel);
   refreshHome();
   setupPWA();
+  setTimeout(() => Online.flush(), 1500); // upload any score saved while offline
   requestAnimationFrame(ts => { lastTs = ts; frame(ts); });
 }
 boot();
