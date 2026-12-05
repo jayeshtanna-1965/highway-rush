@@ -156,6 +156,15 @@ h2{margin:2px 0 14px;font-size:24px;letter-spacing:.06em;font-weight:900}
 .st.now{border-color:var(--amber);background:rgba(255,182,39,.14);box-shadow:0 0 16px rgba(255,182,39,.35)}
 .st.next{opacity:.5}
 .streak.big .st:last-child{grid-column:span 1;background:linear-gradient(135deg,rgba(255,182,39,.18),rgba(255,94,58,.12))}
+.mode-row .btn.big{font-size:19px;min-height:62px;margin:0}
+.race-bar{flex:1;min-width:110px;height:24px;position:relative;background:rgba(8,14,32,.55);border-radius:12px;
+  border:1px solid rgba(255,255,255,.06)}
+.rb-track{position:absolute;left:10px;right:26px;top:50%;height:5px;margin-top:-2.5px;border-radius:4px;background:rgba(255,255,255,.14)}
+.rb-flag{position:absolute;right:-22px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px}
+.rb-dot{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);
+  border:1.5px solid rgba(0,0,0,.55);box-shadow:0 0 6px rgba(255,255,255,.35)}
+.rb-dot.me{width:14px;height:14px;border:2px solid #fff;z-index:2;box-shadow:0 0 10px var(--cyan)}
+.lb-list .gap{font-weight:800;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .daily-day{font-size:clamp(30px,10vw,40px);font-weight:900;font-style:italic;color:var(--amber);
   text-shadow:0 0 22px rgba(255,182,39,.5);margin:0 0 4px}
 .lvl-pick{display:flex;align-items:center;gap:8px;margin:4px 0 6px;background:rgba(255,255,255,.04);
@@ -241,7 +250,8 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
     <!-- ===== HUD ===== -->
     <div id="hud" class="hidden">
       <div class="hud-row">
-        <div class="chip score"><small>SCORE</small><b id="hScore">0</b></div>
+        <div class="chip score"><small id="hScoreLbl">SCORE</small><b id="hScore">0</b></div>
+        <div class="chip hidden" id="hTimeChip">⏱ <b id="hTime">0:00.0</b></div>
         <div class="chip"><span class="coin-ico"></span><b id="hCoins">0</b></div>
         <div class="chip lives" id="hLives"></div>
         <div class="hud-btns">
@@ -251,6 +261,7 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
       </div>
       <div class="hud-row2">
         <div class="speedo"><b id="hSpeed">0</b><small>KM/H</small><div class="sbar"><i id="hSpeedBar"></i></div></div>
+        <div class="race-bar hidden" id="raceBar"><div class="rb-track" id="rbTrack"><i class="rb-flag">🏁</i></div></div>
         <div id="puList"></div>
       </div>
     </div>
@@ -276,10 +287,13 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
       </div>
       <div class="lvl-pick">
         <button class="mini" id="lvlPrev" aria-label="Previous level">◀</button>
-        <div><small>START LEVEL</small><b id="lvlName">City Day</b><small id="lvlInfo">1 / 5 unlocked</small></div>
+        <div><small>LEVEL / RACE TRACK</small><b id="lvlName">City Day</b><small id="lvlInfo">1 / 5 unlocked</small></div>
         <button class="mini" id="lvlNext" aria-label="Next level">▶</button>
       </div>
-      <button class="btn big" id="btnPlay">▶&nbsp; PLAY</button>
+      <div class="row2 mode-row">
+        <button class="btn big" id="btnPlay">▶ ENDLESS</button>
+        <button class="btn big amber" id="btnRace">🏁 RACE</button>
+      </div>
       <div class="row2">
         <button class="btn ghost" id="btnMissions">🎯 Missions<span class="badge hidden" id="msBadge">0</span></button>
         <button class="btn ghost" id="btnLb">🏆 Leaderboard</button>
@@ -339,11 +353,34 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
         <li><i>⚡</i><div><b>Nitro:</b> 2× speed and 2× score, and you smash through traffic.</div></li>
         <li><i>🛡️</i><div><b>Shield</b> blocks one crash. <b>🧲 Magnet</b> pulls in coins.</div></li>
         <li><i>🌆</i><div>Drive further to unlock 5 levels: City, Neon Night, Desert, Snow, Rain.</div></li>
+        <li><i>🏁</i><div><b>Race mode:</b> beat Blaze, Viper and Nova over 3 km. Crashes cost speed, not lives. 1st place wins 300 coins.</div></li>
         <li><i>🎯</i><div><b>Daily Missions:</b> 3 new goals every day for bonus coins. Open the game daily to grow your 🔥 streak; Day 7 pays 500 coins.</div></li>
         <li><i>🏆</i><div><b>Leaderboard:</b> pick a nickname after your first game to join the global Top 50. Offline scores upload later.</div></li>
         <li><i>📲</i><div><b>Install:</b> Android Chrome menu → "Add to Home screen". iPhone Safari → Share → "Add to Home Screen".</div></li>
       </ul>
       <button class="btn ghost" data-back>← Back</button>
+    </div>
+  </section>
+
+  <!-- ===== RACE RESULT ===== -->
+  <section class="screen" id="sRace">
+    <div class="panel">
+      <h2 id="rcTitle">🏁 RACE FINISHED</h2>
+      <div class="big-score" id="rcPlace" style="color:var(--amber)">1st</div>
+      <div class="tag" id="rcSub" style="margin:0 0 8px"></div>
+      <ul class="lb-list" id="rcTable"></ul>
+      <div class="go-grid">
+        <div><small>YOUR TIME</small><b id="rcTime">0:00.0</b></div>
+        <div><small>BEST TIME</small><b id="rcBest">-</b></div>
+        <div><small>PLACE REWARD</small><b><span class="coin-ico"></span><span id="rcReward">0</span></b></div>
+        <div><small>COINS COLLECTED</small><b><span class="coin-ico"></span><span id="rcCoins">0</span></b></div>
+      </div>
+      <button class="rank-line hidden" id="rcMs" style="border-color:rgba(255,182,39,.4);background:rgba(255,182,39,.1)"></button>
+      <button class="btn big amber" id="btnRaceAgain">🏁&nbsp; Race Again</button>
+      <div class="row2">
+        <button class="btn" id="btnRcShare">📤 Share</button>
+        <button class="btn ghost" id="btnRcHome">⌂ Home</button>
+      </div>
     </div>
   </section>
 
@@ -473,8 +510,24 @@ const CONFIG = {
   supabaseUrl: 'https://odmemwedybgmbtibzgrg.supabase.co',
   supabaseKey: 'sb_publishable_i2gXKKl7Xs5IiOZ8eOv_xA_Ihnam40U',
   leaderboardSize: 50,
-  netTimeout: 8000        // ms before a leaderboard request gives up
+  netTimeout: 8000,       // ms before a leaderboard request gives up
+  // Race mode (V4)
+  raceLength: 3000,       // meters to the finish line
+  raceDuration: 110,      // seconds over which race speed ramps up (a clean race takes ~2 min)
+  raceSpeedStart: 430, raceSpeedEnd: 760,
+  raceGapFactor: 1.25,    // slightly less traffic than Endless
+  raceCountdown: 3,
+  raceCrashSlow: 0.5,     // speed multiplier on a crash (no lives lost in a race)
+  raceCrashStun: 1.2,     // blink time after a race crash
+  raceStartLine: 10,      // meters: visual start line ahead of the grid
+  raceRewards: [300, 150, 80, 30] // coins for 1st..4th
 };
+// Computer-driven rivals: skill is pace vs the race speed curve
+const RIVALS = [
+  { name:'Blaze', skill:0.955, spec:{ color:'#ff5e3a', accent:'#1a0a05', shape:'muscle', stripe:'center', spoiler:true } },
+  { name:'Viper', skill:0.995, spec:{ color:'#2ecc71', accent:'#08200f', shape:'sport', stripe:'double', spoiler:true } },
+  { name:'Nova',  skill:1.03,  spec:{ color:'#f2f4f8', accent:'#e63946', shape:'hyper', stripe:'double', spoiler:true } }
+];
 
 const LEVELS = [
   { name:'City Day',      grass:'#596a80', side2:'#64758c', road:'#30353f', line:'#f5f7fb', edge:'#ffd23f', curbA:'#e94b4b', curbB:'#f2f2f2', deco:['building','building','lamp'], night:0, rain:0, snow:0, neon:0 },
@@ -510,7 +563,7 @@ const Store = {
   data: null,
   defaults(){ return { best:0, coins:0, owned:['rookie'], car:'rookie', steer:'tap', sound:true, vibe:true, maxLevel:0, startLevel:0, games:0,
     nickname:'', askedName:false, playerId:'', onlineEntry:null, pending:null, lastRank:null,
-    daily:null, streak:null }; },
+    daily:null, streak:null, races:0, raceWins:0, raceBest:0 }; },
   load(){
     try { this.data = Object.assign(this.defaults(), JSON.parse(localStorage.getItem(this.key) || '{}')); }
     catch(e){ this.data = this.defaults(); }
@@ -620,7 +673,10 @@ const Sfx = (() => {
     shield: () => tone(1400,0.35,'triangle',0.18,300),
     level:  () => [392,523,659,784].forEach((f,i) => tone(f,0.16,'square',0.06,null,i*0.08)),
     over:   () => { tone(440,0.25,'triangle',0.18,330); tone(330,0.4,'triangle',0.18,196,0.22); },
-    record: () => [523,659,784,1047,1319].forEach((f,i) => tone(f,0.18,'triangle',0.15,null,i*0.09))
+    record: () => [523,659,784,1047,1319].forEach((f,i) => tone(f,0.18,'triangle',0.15,null,i*0.09)),
+    beep:   () => tone(660,0.18,'square',0.12),
+    go:     () => { tone(1320,0.45,'square',0.13); noise(0.5,0.2,900,'bandpass',3000); },
+    bump:   () => { noise(0.18,0.25,900,'lowpass',200); tone(180,0.12,'square',0.08,90); }
   };
 })();
 
@@ -737,8 +793,8 @@ document.addEventListener('keydown', e => {
   else if (k === ' ' || k === 'p' || k === 'P' || k === 'Escape'){
     if (G.state === 'playing') pauseGame(); else if (G.state === 'paused') resumeGame();
   } else if (k === 'Enter'){
-    if (G.state === 'home' && $('sHome').classList.contains('active')) startGame();
-    else if (G.state === 'over') startGame();
+    if (G.state === 'home' && $('sHome').classList.contains('active')) startGame('endless');
+    else if (G.state === 'over') startGame(G.mode);
   }
 });
 
@@ -788,6 +844,7 @@ function spawner(dt, units){
   if (G.spawnD <= 0){
     let gap = Math.max(CONFIG.minSpawnGap, CONFIG.spawnGap * (1 - CONFIG.gapTighten * G.ramp));
     if (G.time < CONFIG.easyTime) gap *= CONFIG.easyGapFactor;
+    if (G.mode === 'race') gap *= CONFIG.raceGapFactor;
     G.spawnD = trySpawnTraffic() ? gap * rand(0.8, 1.2) : 40;
   }
   G.coinD -= units;
@@ -889,15 +946,35 @@ function collisions(){
     }
   }
 }
+function raceBumps(x, y){
+  for (const r of G.race.rivals){
+    if (!r.onScreen || r.bump > 0) continue;
+    if (Math.abs(laneX(r.pos) - x) < L.carW * 0.85 && Math.abs(r.y - y) < L.carH * 0.9){
+      r.bump = 0.8;
+      if (r.y < y){ G.speed *= 0.88; r.dist += 1; } else r.stun = Math.max(r.stun, 0.6);
+      G.shake = Math.max(G.shake, 0.15); Sfx.bump(); vibrate(30);
+      burst((laneX(r.pos) + x) / 2, (r.y + y) / 2, ['#ffd166','#ffffff'], 10, 180);
+      floatText(x, y - L.carH * 0.7, 'BUMP!', '#ffb627', 0.7);
+    }
+  }
+}
 function crash(i){
   const t = G.traffic[i], tx = laneX(t.lane);
   G.traffic.splice(i, 1);
+  if (G.mode === 'race'){ // races never end early: a crash costs speed instead of a life
+    G.inv = CONFIG.raceCrashStun; G.combo = 0; G.hitOnce = true;
+    G.shake = 0.4; G.flash = 0.5; G.speed *= CONFIG.raceCrashSlow;
+    burst((tx + laneX(G.player.pos)) / 2, L.playerY - L.carH * 0.4, ['#ffd166','#ff6b3d','#ffffff'], 22, 300);
+    Sfx.crash(); vibrate(100);
+    floatText(laneX(G.player.pos), L.playerY - L.carH * 0.7, 'CRASH! −SPEED', '#ff4d6d', 1);
+    return;
+  }
   G.lives--; G.inv = CONFIG.invincibleTime; G.combo = 0; G.hitOnce = true;
   G.shake = 0.45; G.flash = 0.6; G.speed *= CONFIG.hitSlowdown;
   burst((tx + laneX(G.player.pos)) / 2, L.playerY - L.carH * 0.4, ['#ffd166','#ff6b3d','#ffffff'], 26, 320);
   Sfx.crash(); vibrate(G.lives > 0 ? 120 : [60,40,220]);
   if (G.lives <= 0){
-    G.state = 'dying'; G.dieT = CONFIG.dieTime; Sfx.engineStop();
+    G.state = 'dying'; G.dieT = G.dieMax = CONFIG.dieTime; Sfx.engineStop();
     floatText(laneX(G.player.pos), L.playerY - L.carH, 'CRASH!', '#ff4d6d', 1.2);
   } else floatText(laneX(G.player.pos), L.playerY - L.carH * 0.7, '-1 ♥', '#ff4d6d', 1);
 }
@@ -941,13 +1018,32 @@ function setLevel(lvl){
   Sfx.level();
 }
 function updateGame(dt){
-  const P = G.player, dying = G.state === 'dying';
+  const P = G.player, dying = G.state === 'dying', race = G.mode === 'race';
+
+  // race countdown: 3, 2, 1, GO!
+  if (race && G.race.cd > 0){
+    const before = Math.ceil(G.race.cd); G.race.cd -= dt; const now = Math.ceil(G.race.cd);
+    if (now !== before){
+      if (now > 0){ showBanner(String(now), 'GET READY', '#ffb627'); Sfx.beep(); }
+      else { showBanner('GO!', '', '#7cff6b'); Sfx.go(); Sfx.engineStart(); }
+    }
+    P.t = Math.min(1, P.t + dt / CONFIG.laneChangeTime); P.pos = lerp(P.from, P.lane, easeInOut(P.t));
+    G.curSpeed = 0; G.speed = 0;
+    updateRivals(0); updateEffects(dt, 0); updateHud();
+    return;
+  }
+
   if (!dying) G.time += dt;
 
-  // difficulty ramp
-  const ramp = Math.floor(G.time / CONFIG.rampEvery);
-  if (ramp > G.ramp){ G.ramp = ramp; showBanner('SPEED UP!', 'MORE TRAFFIC AHEAD', '#ffb627'); Sfx.level(); }
-  const target = Math.min(CONFIG.maxSpeed, CONFIG.baseSpeed + CONFIG.speedStep * G.ramp);
+  let target;
+  if (race){
+    target = raceSpeed(G.time);
+  } else {
+    // difficulty ramp
+    const ramp = Math.floor(G.time / CONFIG.rampEvery);
+    if (ramp > G.ramp){ G.ramp = ramp; showBanner('SPEED UP!', 'MORE TRAFFIC AHEAD', '#ffb627'); Sfx.level(); }
+    target = Math.min(CONFIG.maxSpeed, CONFIG.baseSpeed + CONFIG.speedStep * G.ramp);
+  }
   G.speed = lerp(G.speed, target, Math.min(1, dt * 1.2));
 
   for (const k in G.pu) if (G.pu[k] > 0) G.pu[k] = Math.max(0, G.pu[k] - dt);
@@ -956,8 +1052,8 @@ function updateGame(dt){
 
   let spd = G.speed * G.boost;
   if (dying){
-    G.dieT -= dt; spd *= clamp(G.dieT / CONFIG.dieTime, 0, 1);
-    if (Math.random() < 0.6) G.parts.push({ x: laneX(P.pos) + rand(-8,8), y: L.playerY - L.carH*0.3, vx: rand(-20,20), vy: rand(-80,-40), life: 1, max: 1, c:'#9aa3b5', r: rand(4,8), smoke:true });
+    G.dieT -= dt; spd *= clamp(G.dieT / G.dieMax, 0, 1);
+    if (!race && Math.random() < 0.6) G.parts.push({ x: laneX(P.pos) + rand(-8,8), y: L.playerY - L.carH*0.3, vx: rand(-20,20), vy: rand(-80,-40), life: 1, max: 1, c:'#9aa3b5', r: rand(4,8), smoke:true });
     if (G.dieT <= 0){ G.curSpeed = 0; endGame(); return; }
   }
   G.curSpeed = spd;
@@ -968,8 +1064,12 @@ function updateGame(dt){
     G.dist += d; G.scoreDist += d * (nitro ? 2 : 1);
     Missions.add('distT', d); Missions.max('dist1', G.dist); Missions.max('score1', G.scoreDist + G.bonus);
     if (!G.hitOnce) Missions.max('clean', G.dist);
-    const lvl = Math.min(LEVELS.length - 1, G.startLevel + Math.floor(G.dist / CONFIG.levelLength));
-    if (lvl > G.level) setLevel(lvl);
+    if (race){
+      if (G.dist >= G.race.len) finishRace(spd);
+    } else {
+      const lvl = Math.min(LEVELS.length - 1, G.startLevel + Math.floor(G.dist / CONFIG.levelLength));
+      if (lvl > G.level) setLevel(lvl);
+    }
   }
 
   if (G.laneAnim !== G.lanes){
@@ -985,7 +1085,9 @@ function updateGame(dt){
   scrollWorld(px, dt);
   if (!dying) spawner(dt, units);
   moveObjects(px, dt);
-  if (!dying) collisions();
+  if (race) updateRivals(dt);
+  if (G.state === 'playing') collisions();
+  if (race && G.state === 'playing') raceBumps(laneX(P.pos), L.playerY);
   updateEffects(dt, px);
   Sfx.engineUpdate(spd / CONFIG.maxSpeed);
   updateHud();
@@ -1010,6 +1112,191 @@ function updateEffects(dt, px){
   if (fast && Math.random() < (G.boost > 1.15 ? 0.9 : 0.35)) G.lines.push({ x: rand(0, W), y: -60, len: rand(40, 120), a: rand(.12, .35) });
   for (const l of G.lines) l.y += px * 2.4 * dt;
   G.lines = G.lines.filter(l => l.y < H + 130);
+}
+
+/* =========================================================
+   10b. RACE MODE — 3 computer rivals, countdown, finish line
+   ========================================================= */
+const ordinal = n => ['1st','2nd','3rd','4th','5th'][n - 1] || n + 'th';
+function fmtTime(s){ s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); }
+const raceSpeed = t => lerp(CONFIG.raceSpeedStart, CONFIG.raceSpeedEnd, clamp(t / CONFIG.raceDuration, 0, 1));
+let hudBottom = 100;
+function measureHud(){ const s = $('stage').getBoundingClientRect(), h = $('hud').getBoundingClientRect(); if (h.height) hudBottom = h.bottom - s.top; }
+
+function setupRace(){
+  const pl = G.player.lane, free = [];
+  for (let i = 0; i < G.lanes; i++) if (i !== pl) free.push(i);
+  const order = RIVALS.slice().sort((a, b) => b.skill - a.skill); // fastest rival takes the front grid spot
+  const needFront = free.length < order.length;
+  const rivals = order.map((rv, i) => {
+    let lane, dist = 0;
+    if (needFront && i === 0){ lane = pl; dist = 6; } else lane = free[(needFront ? i - 1 : i) % free.length];
+    return { name:rv.name, spec:rv.spec, skill:rv.skill, dist, lane, from:lane, t:1, pos:lane,
+      stun:0, bump:0, finishT:null, phase:rand(0, 6), y:L.playerY, onScreen:true,
+      boosts:[{ at:rand(25, 55), dur:3 }, { at:rand(65, 95), dur:3 }] };
+  });
+  G.race = { len:CONFIG.raceLength, cd:CONFIG.raceCountdown, finished:false, playerT:0, place:0, standings:null, rivals };
+  const me = currentCar();
+  $('rbTrack').innerHTML = '<i class="rb-flag">🏁</i>' +
+    rivals.map((r, i) => `<span class="rb-dot" id="rbd${i}" style="background:${r.spec.color}"></span>`).join('') +
+    `<span class="rb-dot me" id="rbdMe" style="background:${me.color}"></span>`;
+}
+function laneBlocked(lane, y0, y1){
+  for (const t of G.traffic) if (t.lane === lane && t.y + t.h/2 > y0 && t.y - t.h/2 < y1) return true;
+  return false;
+}
+function updateRivals(dt){
+  const R = G.race, ppm = L.s / CONFIG.distancePerUnit;
+  const base = raceSpeed(G.time) * CONFIG.distancePerUnit; // m/s for a skill-1.0 driver
+  for (const r of R.rivals){
+    const rel = r.dist - G.dist;
+    r.y = L.playerY - rel * ppm;
+    r.onScreen = r.y > -L.carH * 1.5 && r.y < H + L.carH * 1.5;
+    r.t = Math.min(1, r.t + dt / 0.22); r.pos = lerp(r.from, r.lane, easeInOut(r.t));
+    if (dt === 0) continue;
+    r.bump = Math.max(0, r.bump - dt);
+    let v = base * r.skill * (1 + 0.035 * Math.sin(G.time * 0.35 + r.phase));
+    v *= 1 - Math.exp(-1.2 * G.time);                            // accelerate off the grid like the player
+    if (r.finishT != null) v = base * 0.7;                       // cruise after the finish
+    else {
+      if (rel > 90) v *= 0.94; else if (rel < -45) v *= 1.08;     // keep the pack close for a fun race
+      for (const b of r.boosts) if (G.time >= b.at && G.time < b.at + b.dur) v *= 1.3;
+      if (r.stun > 0){ r.stun -= dt; v *= 0.55; }
+    }
+    // simple driving AI while on screen: change lane around traffic, slow down if boxed in
+    if (r.onScreen && G.state === 'playing'){
+      if (r.t >= 1 && laneBlocked(r.lane, r.y - L.carH * 3, r.y - L.carH * 0.4)){
+        const opts = [r.lane - 1, r.lane + 1].filter(l => l >= 0 && l < G.lanes && !laneBlocked(l, r.y - L.carH * 3, r.y + L.carH * 1.2));
+        if (opts.length){ r.from = r.pos; r.lane = pick(opts); r.t = 0; } else v *= 0.9;
+      }
+      for (let i = G.traffic.length - 1; i >= 0; i--){
+        const t = G.traffic[i];
+        if (Math.abs(laneX(t.lane) - laneX(r.pos)) < L.carW * 0.8 && Math.abs(t.y - r.y) < (t.h + L.carH) * 0.45){
+          G.traffic.splice(i, 1); r.stun = 1;
+          burst(laneX(r.pos), r.y - L.carH * 0.4, ['#ffd166','#ff6b3d','#ffffff'], 14, 240);
+          floatText(laneX(r.pos), r.y - L.carH * 0.6, r.name + ' CRASHED!', '#7cff6b', 0.9);
+          Sfx.smash();
+        }
+      }
+    }
+    r.dist += v * dt;
+    if (r.finishT == null && r.dist >= R.len) r.finishT = G.time - (r.dist - R.len) / Math.max(1, v);
+  }
+  if (dt > 0) separateRivals(ppm);
+}
+// Rivals never drive through each other: the car behind changes lane, or drops back if boxed in
+function separateRivals(ppm){
+  const rv = G.race.rivals, carM = L.carH / ppm * 1.1;
+  const busy = (lane, me) => rv.some(o => o !== me && Math.abs(o.lane - lane) < 0.5 && Math.abs(o.dist - me.dist) < carM * 1.6);
+  for (const a of rv) for (const b of rv){
+    if (a === b || Math.abs(a.pos - b.pos) > 0.6 || a.dist > b.dist || b.dist - a.dist >= carM) continue;
+    if (a.t >= 1){
+      const opts = [a.lane - 1, a.lane + 1].filter(l => l >= 0 && l < G.lanes && !busy(l, a) &&
+        (!a.onScreen || !laneBlocked(l, a.y - L.carH * 2, a.y + L.carH)));
+      if (opts.length){ a.from = a.pos; a.lane = pick(opts); a.t = 0; }
+    }
+    a.dist = Math.min(a.dist, b.dist - carM * 0.95);
+  }
+}
+function racePosition(){
+  const R = G.race; if (R.finished) return R.place;
+  return 1 + R.rivals.filter(r => r.dist > G.dist).length;
+}
+function finishRace(spd){
+  const R = G.race; if (R.finished) return;
+  R.finished = true;
+  R.playerT = G.time - (G.dist - R.len) / Math.max(1, spd * CONFIG.distancePerUnit);
+  const base = raceSpeed(G.time) * CONFIG.distancePerUnit, me = currentCar();
+  const rows = [{ name: Store.data.nickname || 'You', me:true, t:R.playerT, color:me.color, sub:me.name }];
+  for (const r of R.rivals) rows.push({ name:r.name, me:false, color:r.spec.color, sub:'CPU rival',
+    t: r.finishT != null ? r.finishT : G.time + (R.len - r.dist) / Math.max(1, base * r.skill) });
+  rows.sort((a, b) => a.t - b.t);
+  R.standings = rows; R.place = rows.findIndex(x => x.me) + 1;
+  G.state = 'dying'; G.dieT = G.dieMax = 1.4;
+  showBanner('FINISH!', ordinal(R.place).toUpperCase() + ' PLACE', R.place === 1 ? '#ffd166' : '#22e5ff');
+  Sfx.engineStop(); R.place === 1 ? Sfx.record() : Sfx.level();
+  burst(W / 2, L.playerY - L.carH, ['#ffd166','#22e5ff','#ff3df2','#7cff6b','#ffffff'], 50, 420);
+}
+function endRace(){
+  G.state = 'over';
+  const d = Store.data, R = G.race, place = R.place, reward = CONFIG.raceRewards[place - 1] || 0;
+  Missions.add('games', 1); if (place === 1) Missions.add('racewin', 1);
+  d.coins += reward + G.coinsRun; d.games = (d.games || 0) + 1;
+  d.races = (d.races || 0) + 1; if (place === 1) d.raceWins = (d.raceWins || 0) + 1;
+  const newBest = !d.raceBest || R.playerT < d.raceBest; if (newBest) d.raceBest = R.playerT;
+  Store.save();
+  $('rcTitle').textContent = place === 1 ? '🏆 YOU WIN!' : '🏁 RACE FINISHED';
+  $('rcPlace').textContent = ordinal(place) + ' PLACE';
+  $('rcPlace').style.color = place === 1 ? 'var(--amber)' : place === 2 ? '#dfe6f0' : place === 3 ? '#e0a36b' : 'var(--muted)';
+  $('rcSub').textContent = `${LEVELS[G.level].name} · ${(R.len / 1000).toFixed(0)} km` + (newBest ? ' · ★ New best time!' : '');
+  const lead = R.standings[0].t;
+  $('rcTable').innerHTML = R.standings.map((x, i) => {
+    const medal = ['🥇','🥈','🥉'][i] || '#' + (i + 1);
+    return `<li class="${x.me ? 'me' : ''}"><span class="rk">${medal}</span><span class="dot" style="background:${x.color};color:${x.color}"></span>` +
+      `<span class="nm">${esc(x.name)}${x.me ? ' (you)' : ''}<small>${esc(x.sub)}</small></span>` +
+      `<span class="${i ? 'gap' : 'sc'}">${i ? '+' + (x.t - lead).toFixed(1) + 's' : fmtTime(x.t)}</span></li>`;
+  }).join('');
+  $('rcTime').textContent = fmtTime(R.playerT);
+  $('rcBest').textContent = fmtTime(d.raceBest);
+  $('rcReward').textContent = '+' + reward;
+  $('rcCoins').textContent = '+' + G.coinsRun;
+  const n = Missions.claimable();
+  $('rcMs').classList.toggle('hidden', n === 0);
+  if (n) $('rcMs').innerHTML = `🎯 ${n} reward${n > 1 ? 's' : ''} ready to claim <span class="mut">· Open</span>`;
+  G.shareText = `I finished ${ordinal(place)} in a Highway Rush race (${fmtTime(R.playerT)}) 🏁 Can you beat me?`;
+  setHud(false); showScreen('sRace');
+}
+
+/* ---------- Race drawing ---------- */
+function drawRaceLines(){
+  const ppm = L.s / CONFIG.distancePerUnit, c = ctx;
+  for (const [m, label] of [[CONFIG.raceStartLine, 'START'], [G.race.len, 'FINISH']]){
+    const y = L.playerY - L.carH * 0.5 - (m - G.dist) * ppm;
+    if (y < -80 || y > H + 40) continue;
+    const sq = Math.max(8, L.laneW * 0.11), n = Math.ceil(L.roadW / sq);
+    for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++){
+      const x = L.roadL + i * sq;
+      c.fillStyle = (i + r) % 2 ? '#111' : '#fff'; c.fillRect(x, y - (r + 1) * sq, Math.min(sq, L.roadR - x), sq);
+    }
+    c.fillStyle = '#c9d2e0'; c.fillRect(L.roadL - 6, y - sq * 2 - 40, 5, 40 + sq * 2); c.fillRect(L.roadR + 1, y - sq * 2 - 40, 5, 40 + sq * 2);
+    const w = Math.min(L.roadW + 12, 170);
+    c.fillStyle = 'rgba(8,14,32,.9)'; roundRect(c, L.cx - w/2, y - sq * 2 - 44, w, 26, 8); c.fill();
+    c.strokeStyle = label === 'FINISH' ? '#ffb627' : '#22e5ff'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = label === 'FINISH' ? '#ffb627' : '#22e5ff';
+    c.font = '900 italic 15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(label === 'FINISH' ? '🏁 FINISH 🏁' : 'START', L.cx, y - sq * 2 - 31);
+  }
+}
+function drawRivals(){
+  const c = ctx;
+  c.font = '800 11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const r of G.race.rivals){
+    if (!r.onScreen) continue;
+    const x = laneX(r.pos);
+    if (r.stun > 0 && Math.floor(G.clock * 12) % 2) c.globalAlpha = .5;
+    drawCar(c, x, r.y, L.carW, L.carH, r.spec, { angle:(r.lane - r.pos) * .35 });
+    c.globalAlpha = 1;
+    const tw = c.measureText(r.name).width + 14, ty = r.y - L.carH * 0.5 - 14;
+    c.fillStyle = 'rgba(8,14,32,.85)'; roundRect(c, x - tw/2, ty - 8, tw, 16, 8); c.fill();
+    c.strokeStyle = r.spec.color; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#fff'; c.fillText(r.name, x, ty);
+  }
+}
+function drawRaceIndicators(){
+  if (G.mode !== 'race' || !G.race || G.race.cd > 0 || G.state === 'home') return;
+  const c = ctx; let nTop = 0, nBot = 0;
+  c.font = '800 11px system-ui,-apple-system,Segoe UI,Roboto,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const r of G.race.rivals){
+    if (r.onScreen) continue;
+    const rel = r.dist - G.dist; let y, txt;
+    if (rel > 0 && rel < 600){ y = hudBottom + 14 + nTop++ * 20; txt = `▲ ${r.name} +${Math.round(rel)}m`; }
+    else if (rel < 0 && rel > -400){ y = H - 18 - nBot++ * 20; txt = `▼ ${r.name} −${Math.round(-rel)}m`; }
+    else continue;
+    const x = clamp(laneX(r.pos), 56, W - 56), tw = c.measureText(txt).width + 16;
+    c.fillStyle = 'rgba(8,14,32,.82)'; roundRect(c, x - tw/2, y - 9, tw, 18, 9); c.fill();
+    c.strokeStyle = r.spec.color; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#fff'; c.fillText(txt, x, y);
+  }
 }
 
 /* =========================================================
@@ -1274,6 +1561,8 @@ function drawWorld(th){
 }
 function drawObjects(th){
   const c = ctx, r = L.carW * .22;
+  const racing = G.mode === 'race' && G.race;
+  if (racing) drawRaceLines();
   for (const it of G.items){
     const x = itemX(it);
     if (it.type === 'coin') drawCoin(c, x, it.y, r, G.clock);
@@ -1285,6 +1574,7 @@ function drawObjects(th){
     else if (t.kind === 'truck') drawTruck(c, x, t.y, t.w, t.h, t.spec.color);
     else drawBus(c, x, t.y, t.w, t.h, t.spec.color);
   }
+  if (racing) drawRivals();
   if (th.night > 0.05){
     c.globalCompositeOperation = 'lighter';
     for (const t of G.traffic){
@@ -1384,6 +1674,7 @@ function render(){
   drawEffects();
   drawWeather(th, lastDt);
   ctx.restore();
+  drawRaceIndicators();
   if (G.flash > 0){ ctx.fillStyle = `rgba(255,40,70,${G.flash * .35})`; ctx.fillRect(0, 0, W, H); }
   if (G.boost > 1.1){
     const g = ctx.createRadialGradient(W/2, H/2, Math.min(W, H) * .35, W/2, H/2, Math.max(W, H) * .75);
@@ -1399,7 +1690,14 @@ const textCache = {};
 function setText(id, v){ if (textCache[id] !== v){ textCache[id] = v; $(id).textContent = v; } }
 let livesKey = '', puKey = '';
 function updateHud(){
-  setText('hScore', Math.floor(G.scoreDist + G.bonus).toLocaleString());
+  if (G.mode === 'race' && G.race){
+    const R = G.race;
+    setText('hScore', ordinal(racePosition()) + ' / ' + (R.rivals.length + 1));
+    setText('hTime', fmtTime(R.finished ? R.playerT : G.time));
+    const pct = d => clamp(d / R.len * 100, 0, 100) + '%';
+    R.rivals.forEach((r, i) => { const el = $('rbd' + i); if (el) el.style.left = pct(r.dist); });
+    const me = $('rbdMe'); if (me) me.style.left = pct(G.dist);
+  } else setText('hScore', Math.floor(G.scoreDist + G.bonus).toLocaleString());
   setText('hCoins', String(G.coinsRun));
   const lk = G.lives + '/' + CONFIG.lives;
   if (lk !== livesKey){
@@ -1456,20 +1754,31 @@ function resetWorld(level){
   G.player = { lane:mid, from:mid, t:1, pos:mid };
   computeLayout(); fillDeco();
 }
-function startGame(){
+function startGame(mode){
   Sfx.init(); Sfx.click();
+  const race = mode === 'race';
   const st = Store.data.startLevel;
   resetWorld(st);
   Object.assign(G, {
+    mode: race ? 'race' : 'endless', race:null, shareText:'',
     time:0, speed:CONFIG.baseSpeed, curSpeed:CONFIG.baseSpeed, dist:0, scoreDist:0, bonus:0, coinsRun:0,
-    lives:CONFIG.lives, ramp:0, startLevel:st, dieT:0, combo:0, lastNear:-9, hitOnce:false,
-    spawnD:CONFIG.spawnGap * .9, coinD:300, puT:rand(...CONFIG.powerUpEvery)
+    lives:CONFIG.lives, ramp:0, startLevel:st, dieT:0, dieMax:CONFIG.dieTime, combo:0, lastNear:-9, hitOnce:false,
+    spawnD:CONFIG.spawnGap * (race ? 1.3 : .9), coinD:300, puT:rand(...CONFIG.powerUpEvery)
   });
   livesKey = ''; puKey = '';
   Missions.ensure();
+  // HUD layout per mode
+  setText('hScoreLbl', race ? 'POSITION' : 'SCORE');
+  $('hLives').classList.toggle('hidden', race);
+  $('hTimeChip').classList.toggle('hidden', !race);
+  $('raceBar').classList.toggle('hidden', !race);
+  if (race){ setupRace(); G.speed = G.curSpeed = 0; }
   G.state = 'playing';
   showScreen(null); setHud(true); updateHud();
-  Sfx.engineStart(); showHint();
+  requestAnimationFrame(measureHud);
+  if (race){ showBanner('3', 'GET READY', '#ffb627'); Sfx.beep(); }
+  else Sfx.engineStart();
+  showHint();
 }
 function pauseGame(){
   if (G.state !== 'playing') return;
@@ -1483,6 +1792,7 @@ function resumeGame(){
   G.state = 'playing'; showScreen(null); Sfx.engineStart(); lastTs = performance.now();
 }
 function endGame(){
+  if (G.mode === 'race') return endRace();
   G.state = 'over';
   Missions.add('games', 1);
   const d = Store.data, score = Math.floor(G.scoreDist + G.bonus);
@@ -1735,7 +2045,8 @@ const MISSION_POOL = [
   { id:'pu',     icon:'⚡', text:n => `Collect ${n} power-ups`,         goals:[3,5,8],         reward:[50,80,120] },
   { id:'games',  icon:'🎮', text:n => `Play ${n} games`,                goals:[3,5,8],         reward:[40,70,100] },
   { id:'clean',  icon:'🛡️', text:n => `Drive ${n.toLocaleString()} m without a crash`, goals:[600,1200,2000], reward:[60,110,170] },
-  { id:'combo',  icon:'🔥', text:n => `Reach a x${n} near-miss combo`,  goals:[2,3,5],         reward:[60,100,160] }
+  { id:'combo',  icon:'🔥', text:n => `Reach a x${n} near-miss combo`,  goals:[2,3,5],         reward:[60,100,160] },
+  { id:'racewin',icon:'🏆', text:n => `Win ${n} race${n > 1 ? 's' : ''} (1st place)`, goals:[1,2,3], reward:[80,140,200] }
 ];
 const STREAK_REWARDS = [50, 75, 100, 150, 200, 300, 500];
 const ALL_DONE_BONUS = 100;
@@ -1888,7 +2199,11 @@ $('msLine').onclick = () => openMissions('sOver');
 $('btnMsDaily').onclick = () => { const r = Streak.claim(); if (r){ Sfx.record(); toast(`🔥 +${r} streak coins!`); } renderMissions(); updateMissionBadge(); };
 $('btnMsBack').onclick = () => {
   Sfx.click(); clearInterval(msTimerId);
-  if (msReturn === 'sOver'){ const n = Missions.claimable(); $('msLine').classList.toggle('hidden', n === 0); if (n) $('msLine').innerHTML = `🎯 ${n} reward${n > 1 ? 's' : ''} ready to claim <span class="mut">· Open</span>`; }
+  if (msReturn === 'sOver' || msReturn === 'sRace'){
+    const n = Missions.claimable(), el = $(msReturn === 'sOver' ? 'msLine' : 'rcMs');
+    el.classList.toggle('hidden', n === 0);
+    if (n) el.innerHTML = `🎯 ${n} reward${n > 1 ? 's' : ''} ready to claim <span class="mut">· Open</span>`;
+  }
   else refreshHome();
   showScreen(msReturn);
 };
@@ -1897,7 +2212,7 @@ $('btnMsBack').onclick = () => {
 async function shareScore(){
   Sfx.click();
   const url = location.href.split('#')[0];
-  const text = `I scored ${G.lastScore.toLocaleString()} in Highway Rush 🏎️💨 Can you beat me?`;
+  const text = G.shareText || `I scored ${G.lastScore.toLocaleString()} in Highway Rush 🏎️💨 Can you beat me?`;
   if (navigator.share){
     try { await navigator.share({ title:'Highway Rush', text, url }); return; }
     catch(e){ if (e && e.name === 'AbortError') return; }
@@ -1914,9 +2229,14 @@ async function shareScore(){
 
 /* ---------- Button wiring ---------- */
 document.addEventListener('pointerdown', () => Sfx.init(), { capture:true });
-$('btnPlay').onclick = startGame;
-$('btnAgain').onclick = startGame;
-$('btnRestart').onclick = startGame;
+$('btnPlay').onclick = () => startGame('endless');
+$('btnRace').onclick = () => startGame('race');
+$('btnAgain').onclick = () => startGame('endless');
+$('btnRaceAgain').onclick = () => startGame('race');
+$('btnRestart').onclick = () => startGame(G.mode);
+$('btnRcShare').onclick = shareScore;
+$('btnRcHome').onclick = () => { Sfx.click(); goHome(); };
+$('rcMs').onclick = () => openMissions('sRace');
 $('btnResume').onclick = resumeGame;
 $('btnPause').onclick = () => { Sfx.click(); pauseGame(); };
 $('btnHome1').onclick = () => { Sfx.click(); goHome(); };
