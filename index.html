@@ -78,7 +78,7 @@ button{font-family:inherit;touch-action:manipulation;cursor:pointer;-webkit-tap-
 #banner{position:absolute;left:0;right:0;top:30%;text-align:center;pointer-events:none;z-index:6;opacity:0}
 #banner .t{font-size:clamp(26px,8vw,44px);font-weight:900;letter-spacing:.04em;font-style:italic;
   text-shadow:0 0 18px currentColor,0 3px 0 rgba(0,0,0,.4)}
-#banner .s{font-size:12px;letter-spacing:.25em;color:#fff;opacity:.85;margin-top:4px;font-weight:700}
+#banner .s{font-size:12px;letter-spacing:.12em;color:#fff;opacity:.9;margin-top:4px;font-weight:700;padding:0 14px;line-height:1.4}
 #banner.show{animation:bannerA 1.9s ease forwards}
 @keyframes bannerA{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.08)}22%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
 #hint{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:6;pointer-events:none;
@@ -122,7 +122,42 @@ h2{margin:2px 0 14px;font-size:24px;letter-spacing:.06em;font-weight:900}
 .btn.danger{background:rgba(255,77,109,.12);color:#ff8da1;border:1px solid rgba(255,77,109,.35);box-shadow:none}
 .btn:active{transform:scale(.97)}
 .row2{display:flex;gap:9px}.row2 .btn{margin:0}
-.row2+.btn{margin-top:9px}
+.row2+.btn,.row2+.row2{margin-top:9px}
+/* missions + streak */
+.btn .badge{background:#ff4d6d;color:#fff;border-radius:999px;min-width:20px;height:20px;font-size:12px;
+  display:inline-flex;align-items:center;justify-content:center;padding:0 6px;margin-left:2px;box-shadow:0 0 10px rgba(255,77,109,.6)}
+.ms-timer{color:var(--muted);font-size:12px;margin:-8px 0 12px;font-weight:600}
+.ms{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;padding:11px 10px;margin-bottom:9px;text-align:left}
+.ms.done{border-color:rgba(124,255,107,.45);background:rgba(124,255,107,.07)}
+.ms.claimed{opacity:.55}
+.ms .ic{font-size:24px;width:34px;text-align:center;flex:none}
+.ms .mid{flex:1;min-width:0}
+.ms .mid b{font-size:14px;display:block}
+.ms .mid small{color:var(--muted);font-size:11px;font-weight:700}
+.prog{height:7px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0 3px}
+.prog i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--cyan),#7cff6b)}
+.claim{flex:none;min-width:76px;min-height:44px;border-radius:12px;border:none;font-weight:900;font-size:13px;
+  display:flex;align-items:center;justify-content:center;gap:4px;padding:0 8px;background:rgba(255,255,255,.07);color:var(--muted)}
+.claim.go{background:linear-gradient(135deg,#ffd166,#ff8c1a);color:#1a0f00;box-shadow:0 4px 16px rgba(255,160,40,.35);animation:pulse .8s infinite alternate}
+.claim.ok{background:transparent;color:#7cff6b}
+.sec-t{text-align:left;font-weight:900;margin:14px 2px 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.sec-t small{color:var(--muted);font-weight:700;font-size:12px}
+.streak{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.streak.big{grid-template-columns:repeat(4,1fr);gap:8px}
+.st{position:relative;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;
+  padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.st small{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:.04em}
+.st b{font-size:12px}
+.streak.big .st{padding:10px 4px}.streak.big .st b{font-size:16px}.streak.big .st small{font-size:11px}
+.st.got{background:rgba(124,255,107,.08);border-color:rgba(124,255,107,.35)}
+.st.got i{position:absolute;top:-6px;right:-4px;width:16px;height:16px;border-radius:50%;background:#7cff6b;color:#062a10;
+  font-style:normal;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.st.now{border-color:var(--amber);background:rgba(255,182,39,.14);box-shadow:0 0 16px rgba(255,182,39,.35)}
+.st.next{opacity:.5}
+.streak.big .st:last-child{grid-column:span 1;background:linear-gradient(135deg,rgba(255,182,39,.18),rgba(255,94,58,.12))}
+.daily-day{font-size:clamp(30px,10vw,40px);font-weight:900;font-style:italic;color:var(--amber);
+  text-shadow:0 0 22px rgba(255,182,39,.5);margin:0 0 4px}
 .lvl-pick{display:flex;align-items:center;gap:8px;margin:4px 0 6px;background:rgba(255,255,255,.04);
   border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:8px}
 .lvl-pick>div{flex:1;display:flex;flex-direction:column;gap:2px}
@@ -237,6 +272,7 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
       <div class="stats">
         <div class="pill">🏆 Best <b id="homeBest">0</b></div>
         <div class="pill"><span class="coin-ico"></span><b id="homeCoins">0</b></div>
+        <div class="pill">🔥 <b id="homeStreak">1</b>&nbsp;day</div>
       </div>
       <div class="lvl-pick">
         <button class="mini" id="lvlPrev" aria-label="Previous level">◀</button>
@@ -245,13 +281,14 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
       </div>
       <button class="btn big" id="btnPlay">▶&nbsp; PLAY</button>
       <div class="row2">
+        <button class="btn ghost" id="btnMissions">🎯 Missions<span class="badge hidden" id="msBadge">0</span></button>
+        <button class="btn ghost" id="btnLb">🏆 Leaderboard</button>
+      </div>
+      <div class="row2">
         <button class="btn ghost" id="btnGarage">🚗 Garage</button>
         <button class="btn ghost" id="btnSettings">⚙️ Settings</button>
       </div>
-      <div class="row2">
-        <button class="btn ghost" id="btnLb">🏆 Leaderboard</button>
-        <button class="btn ghost" id="btnHow">❓ How to Play</button>
-      </div>
+      <button class="btn ghost" id="btnHow">❓ How to Play</button>
       <button class="btn amber hidden" id="btnInstall">⬇ Install App</button>
     </div>
   </section>
@@ -302,10 +339,37 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
         <li><i>⚡</i><div><b>Nitro:</b> 2× speed and 2× score, and you smash through traffic.</div></li>
         <li><i>🛡️</i><div><b>Shield</b> blocks one crash. <b>🧲 Magnet</b> pulls in coins.</div></li>
         <li><i>🌆</i><div>Drive further to unlock 5 levels: City, Neon Night, Desert, Snow, Rain.</div></li>
+        <li><i>🎯</i><div><b>Daily Missions:</b> 3 new goals every day for bonus coins. Open the game daily to grow your 🔥 streak; Day 7 pays 500 coins.</div></li>
         <li><i>🏆</i><div><b>Leaderboard:</b> pick a nickname after your first game to join the global Top 50. Offline scores upload later.</div></li>
         <li><i>📲</i><div><b>Install:</b> Android Chrome menu → "Add to Home screen". iPhone Safari → Share → "Add to Home Screen".</div></li>
       </ul>
       <button class="btn ghost" data-back>← Back</button>
+    </div>
+  </section>
+
+  <!-- ===== DAILY MISSIONS ===== -->
+  <section class="screen" id="sMissions">
+    <div class="panel">
+      <h2>🎯 DAILY MISSIONS</h2>
+      <div class="ms-timer" id="msTimer"></div>
+      <div id="msList"></div>
+      <div id="msBonus"></div>
+      <div class="sec-t">🔥 Login streak <small id="msStreakTxt"></small></div>
+      <div class="streak" id="msStreak"></div>
+      <button class="btn amber hidden" id="btnMsDaily" style="margin-top:10px"></button>
+      <button class="btn ghost" id="btnMsBack" style="margin-top:12px">← Back</button>
+    </div>
+  </section>
+
+  <!-- ===== DAILY LOGIN REWARD ===== -->
+  <section class="screen" id="sDaily">
+    <div class="panel">
+      <h2>🔥 DAILY REWARD</h2>
+      <div class="daily-day" id="dailyDay">DAY 1</div>
+      <p class="tag" id="dailyTxt" style="margin-bottom:12px"></p>
+      <div class="streak big" id="dailyTiles"></div>
+      <button class="btn big amber" id="btnDailyClaim" style="margin-top:14px"></button>
+      <p class="note" id="dailyNote" style="text-align:center"></p>
     </div>
   </section>
 
@@ -356,6 +420,7 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
         </div>
       </div>
       <button class="rank-line hidden" id="rankLine"></button>
+      <button class="rank-line hidden" id="msLine" style="border-color:rgba(255,182,39,.4);background:rgba(255,182,39,.1)"></button>
       <button class="btn big" id="btnAgain">↻&nbsp; Play Again</button>
       <div class="row2">
         <button class="btn amber" id="btnShare">📤 Share</button>
@@ -444,7 +509,8 @@ const Store = {
   key: 'highwayRush.v1',
   data: null,
   defaults(){ return { best:0, coins:0, owned:['rookie'], car:'rookie', steer:'tap', sound:true, vibe:true, maxLevel:0, startLevel:0, games:0,
-    nickname:'', askedName:false, playerId:'', onlineEntry:null, pending:null, lastRank:null }; },
+    nickname:'', askedName:false, playerId:'', onlineEntry:null, pending:null, lastRank:null,
+    daily:null, streak:null }; },
   load(){
     try { this.data = Object.assign(this.defaults(), JSON.parse(localStorage.getItem(this.key) || '{}')); }
     catch(e){ this.data = this.defaults(); }
@@ -811,11 +877,11 @@ function collisions(){
     if (Math.abs(ix - x) < L.carW * 0.5 + cr && Math.abs(it.y - y) < L.carH * 0.5 + cr){
       it.dead = true;
       if (it.type === 'coin'){
-        G.coinsRun++; G.bonus += CONFIG.coinValue; Sfx.coin();
+        G.coinsRun++; G.bonus += CONFIG.coinValue; Sfx.coin(); Missions.add('coins', 1);
         burst(ix, it.y, ['#ffd166','#fff3b0','#ffb703'], 7, 120);
       } else {
         const def = POWERUPS[it.kind];
-        G.pu[it.kind] = def.dur();
+        G.pu[it.kind] = def.dur(); Missions.add('pu', 1);
         it.kind === 'nitro' ? Sfx.nitro() : Sfx.power();
         floatText(x, y - L.carH * 0.7, def.name + '!', def.color, 1.3);
         burst(ix, it.y, [def.color,'#ffffff'], 14, 200);
@@ -826,7 +892,7 @@ function collisions(){
 function crash(i){
   const t = G.traffic[i], tx = laneX(t.lane);
   G.traffic.splice(i, 1);
-  G.lives--; G.inv = CONFIG.invincibleTime; G.combo = 0;
+  G.lives--; G.inv = CONFIG.invincibleTime; G.combo = 0; G.hitOnce = true;
   G.shake = 0.45; G.flash = 0.6; G.speed *= CONFIG.hitSlowdown;
   burst((tx + laneX(G.player.pos)) / 2, L.playerY - L.carH * 0.4, ['#ffd166','#ff6b3d','#ffffff'], 26, 320);
   Sfx.crash(); vibrate(G.lives > 0 ? 120 : [60,40,220]);
@@ -839,6 +905,7 @@ function smash(i, label, pts){
   const t = G.traffic[i], tx = laneX(t.lane);
   G.traffic.splice(i, 1);
   G.bonus += pts; G.shake = Math.max(G.shake, 0.2);
+  if (pts > 0) Missions.add('smash', 1); // nitro smash (shield saves give 0 points)
   burst(tx, t.y, ['#ffd166','#ff6b3d','#22e5ff','#ffffff'], 22, 300);
   floatText(tx, t.y, label, '#ffd166', 1);
   Sfx.smash(); vibrate(40);
@@ -850,6 +917,7 @@ function nearMiss(x, y){
   G.bonus += pts;
   floatText(x, y - L.carH * 0.75, (G.combo > 1 ? 'x' + G.combo + ' COMBO ' : 'NEAR MISS ') + '+' + pts, '#22e5ff', 1);
   Sfx.near();
+  Missions.add('near', 1); Missions.max('combo', G.combo);
 }
 
 /* ---------- Effects ---------- */
@@ -898,6 +966,8 @@ function updateGame(dt){
   if (!dying){
     const d = units * CONFIG.distancePerUnit;
     G.dist += d; G.scoreDist += d * (nitro ? 2 : 1);
+    Missions.add('distT', d); Missions.max('dist1', G.dist); Missions.max('score1', G.scoreDist + G.bonus);
+    if (!G.hitOnce) Missions.max('clean', G.dist);
     const lvl = Math.min(LEVELS.length - 1, G.startLevel + Math.floor(G.dist / CONFIG.levelLength));
     if (lvl > G.level) setLevel(lvl);
   }
@@ -1392,10 +1462,11 @@ function startGame(){
   resetWorld(st);
   Object.assign(G, {
     time:0, speed:CONFIG.baseSpeed, curSpeed:CONFIG.baseSpeed, dist:0, scoreDist:0, bonus:0, coinsRun:0,
-    lives:CONFIG.lives, ramp:0, startLevel:st, dieT:0, combo:0, lastNear:-9,
+    lives:CONFIG.lives, ramp:0, startLevel:st, dieT:0, combo:0, lastNear:-9, hitOnce:false,
     spawnD:CONFIG.spawnGap * .9, coinD:300, puT:rand(...CONFIG.powerUpEvery)
   });
   livesKey = ''; puKey = '';
+  Missions.ensure();
   G.state = 'playing';
   showScreen(null); setHud(true); updateHud();
   Sfx.engineStart(); showHint();
@@ -1403,6 +1474,7 @@ function startGame(){
 function pauseGame(){
   if (G.state !== 'playing') return;
   G.state = 'paused'; Sfx.engineStop(); $('hint').classList.remove('show');
+  Store.save(); // keep mission progress if the app is closed while paused
   showScreen('sPause');
 }
 function resumeGame(){
@@ -1412,6 +1484,7 @@ function resumeGame(){
 }
 function endGame(){
   G.state = 'over';
+  Missions.add('games', 1);
   const d = Store.data, score = Math.floor(G.scoreDist + G.bonus);
   const rec = score > d.best && score > 0;
   if (rec) d.best = score;
@@ -1427,17 +1500,23 @@ function endGame(){
   setHud(false); showScreen('sOver');
   rec ? Sfx.record() : Sfx.over();
   onlineAfterGame({ score, car:d.car, level:G.level, distance:Math.floor(G.dist) });
+  const n = Missions.claimable();
+  $('msLine').classList.toggle('hidden', n === 0);
+  if (n) $('msLine').innerHTML = `🎯 ${n} reward${n > 1 ? 's' : ''} ready to claim <span class="mut">· Open</span>`;
 }
 function goHome(){
   Sfx.engineStop();
   G.state = 'home';
   resetWorld(Store.data.startLevel);
-  setHud(false); refreshHome(); showScreen('sHome');
+  setHud(false); refreshHome();
+  Streak.pending() ? openDaily() : showScreen('sHome');
 }
 function refreshHome(){
   const d = Store.data;
   $('homeBest').textContent = d.best.toLocaleString();
   $('homeCoins').textContent = d.coins.toLocaleString();
+  $('homeStreak').textContent = Streak.check().count;
+  updateMissionBadge();
   $('lvlName').textContent = LEVELS[d.startLevel].name;
   $('lvlInfo').textContent = `${d.maxLevel + 1} / ${LEVELS.length} unlocked` + (d.maxLevel < LEVELS.length - 1 ? ' · drive further to unlock' : '');
   $('lvlPrev').disabled = d.startLevel <= 0;
@@ -1642,6 +1721,178 @@ async function loadLeaderboard(){
   }
 }
 
+/* =========================================================
+   12c. DAILY MISSIONS & 7-DAY LOGIN STREAK (saved on the device)
+   ========================================================= */
+// kind 'sum' = adds up across all games today, 'max' = best single game today
+const MISSION_POOL = [
+  { id:'coins',  icon:'🪙', text:n => `Collect ${n} coins`,             goals:[100,160,250],   reward:[60,90,140] },
+  { id:'near',   icon:'💨', text:n => `Get ${n} near misses`,           goals:[8,15,25],       reward:[60,100,150] },
+  { id:'dist1',  icon:'🛣️', text:n => `Drive ${n.toLocaleString()} m in one run`, goals:[1000,2000,3500], reward:[50,100,160] },
+  { id:'distT',  icon:'📏', text:n => `Drive ${n.toLocaleString()} m in total`,   goals:[3000,6000,10000], reward:[60,100,150] },
+  { id:'score1', icon:'🏁', text:n => `Score ${n.toLocaleString()} in one run`,   goals:[1500,3000,5000], reward:[60,110,170] },
+  { id:'smash',  icon:'💥', text:n => `Smash ${n} cars with Nitro`,     goals:[2,4,7],         reward:[60,100,150] },
+  { id:'pu',     icon:'⚡', text:n => `Collect ${n} power-ups`,         goals:[3,5,8],         reward:[50,80,120] },
+  { id:'games',  icon:'🎮', text:n => `Play ${n} games`,                goals:[3,5,8],         reward:[40,70,100] },
+  { id:'clean',  icon:'🛡️', text:n => `Drive ${n.toLocaleString()} m without a crash`, goals:[600,1200,2000], reward:[60,110,170] },
+  { id:'combo',  icon:'🔥', text:n => `Reach a x${n} near-miss combo`,  goals:[2,3,5],         reward:[60,100,160] }
+];
+const STREAK_REWARDS = [50, 75, 100, 150, 200, 300, 500];
+const ALL_DONE_BONUS = 100;
+
+function dayStr(d){ d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function yesterdayStr(){ const d = new Date(); d.setDate(d.getDate() - 1); return dayStr(d); }
+function hashStr(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry32(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const Missions = {
+  // Same 3 missions for every player on the same day (seeded by date): 1 easy, 1 medium, 1 hard
+  ensure(){
+    const d = Store.data, today = dayStr();
+    if (!d.daily || d.daily.date !== today || !Array.isArray(d.daily.list)){
+      const rnd = mulberry32(hashStr('highway-rush-' + today));
+      const pool = MISSION_POOL.slice(), picks = [];
+      while (picks.length < 3) picks.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+      const tiers = [0, 1, 2];
+      for (let i = tiers.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [tiers[i], tiers[j]] = [tiers[j], tiers[i]]; }
+      d.daily = { date:today, bonus:false, list:picks.map((m, i) => ({
+        id:m.id, tier:tiers[i], goal:m.goals[tiers[i]], reward:m.reward[tiers[i]], prog:0, done:false, claimed:false })) };
+      Store.save();
+    }
+    return d.daily;
+  },
+  def(id){ return MISSION_POOL.find(m => m.id === id); },
+  add(id, v){ this._upd(id, m => m.prog + v); },
+  max(id, v){ this._upd(id, m => Math.max(m.prog, v)); },
+  _upd(id, fn){
+    const dl = Store.data.daily; if (!dl) return;
+    for (const m of dl.list){
+      if (m.id !== id || m.done) continue;
+      m.prog = fn(m);
+      if (m.prog >= m.goal){ m.prog = m.goal; m.done = true; this.onDone(m); }
+    }
+  },
+  onDone(m){
+    if (G.state === 'playing' || G.state === 'dying') showBanner('MISSION COMPLETE', this.def(m.id).text(m.goal).toUpperCase() + ' · +' + m.reward + ' COINS', '#7cff6b');
+    Sfx.power(); Store.save(); updateMissionBadge();
+  },
+  allClaimed(){ return this.ensure().list.every(m => m.claimed); },
+  claimable(){ const dl = this.ensure(); return dl.list.filter(m => m.done && !m.claimed).length + (!dl.bonus && this.allClaimed() ? 1 : 0); },
+  claim(i){
+    const m = this.ensure().list[i]; if (!m || !m.done || m.claimed) return;
+    m.claimed = true; Store.data.coins += m.reward; Store.save();
+    Sfx.coin(); Sfx.power(); toast(`+${m.reward} coins!`);
+  },
+  claimBonus(){
+    const dl = this.ensure(); if (dl.bonus || !this.allClaimed()) return;
+    dl.bonus = true; Store.data.coins += ALL_DONE_BONUS; Store.save();
+    Sfx.record(); toast(`All missions done! +${ALL_DONE_BONUS} bonus coins`);
+  }
+};
+
+const Streak = {
+  check(){
+    const d = Store.data, t = dayStr();
+    const s = d.streak || (d.streak = { count:0, last:'', claimed:'' });
+    if (s.last !== t){ s.count = (s.last === yesterdayStr()) ? s.count + 1 : 1; s.last = t; Store.save(); }
+    return s;
+  },
+  pending(){ return this.check().claimed !== dayStr(); },
+  idx(){ return (Math.max(1, this.check().count) - 1) % 7; },        // position in the 7-day cycle
+  reward(){ return STREAK_REWARDS[this.idx()]; },
+  claim(){
+    if (!this.pending()) return 0;
+    const r = this.reward(); Store.data.streak.claimed = dayStr(); Store.data.coins += r; Store.save();
+    return r;
+  }
+};
+
+function updateMissionBadge(){
+  const n = Missions.claimable() + (Streak.pending() ? 1 : 0);
+  $('msBadge').textContent = n; $('msBadge').classList.toggle('hidden', n === 0);
+}
+function streakTiles(){
+  const idx = Streak.idx(), pend = Streak.pending();
+  return STREAK_REWARDS.map((r, i) => {
+    const st = i < idx ? 'got' : i === idx ? (pend ? 'now' : 'got') : 'next';
+    return `<div class="st ${st}"><small>DAY ${i + 1}</small><span class="coin-ico"></span><b>${r}</b>${st === 'got' ? '<i>✓</i>' : ''}</div>`;
+  }).join('');
+}
+
+/* ---------- Daily reward popup ---------- */
+let dailyClaimed = false;
+function openDaily(){
+  dailyClaimed = false;
+  const s = Streak.check();
+  $('dailyDay').textContent = 'DAY ' + (Streak.idx() + 1);
+  $('dailyTxt').textContent = s.count > 1 ? `🔥 ${s.count}-day streak! Keep it going.` : 'Welcome back! Open the game every day for bigger rewards.';
+  $('dailyTiles').innerHTML = streakTiles();
+  $('btnDailyClaim').innerHTML = `Claim <span class="coin-ico"></span> ${Streak.reward()} coins`;
+  $('btnDailyClaim').className = 'btn big amber';
+  const next = STREAK_REWARDS[(Streak.idx() + 1) % 7];
+  $('dailyNote').textContent = `Come back tomorrow for ${next} coins. Miss a day and the streak restarts at Day 1.`;
+  showScreen('sDaily');
+}
+$('btnDailyClaim').onclick = () => {
+  if (dailyClaimed || !Streak.pending()){ Sfx.click(); refreshHome(); showScreen('sHome'); return; }
+  const r = Streak.claim(); dailyClaimed = true;
+  Sfx.record(); burst(W/2, H*0.4, ['#ffd166','#fff3b0','#ff8c1a','#22e5ff'], 40, 380);
+  $('dailyTiles').innerHTML = streakTiles();
+  $('btnDailyClaim').innerHTML = `✓ +${r} coins added · Let's race!`;
+  $('btnDailyClaim').className = 'btn big';
+  refreshHome();
+};
+
+/* ---------- Missions screen ---------- */
+let msReturn = 'sHome', msTimerId = 0;
+function fmtLeft(){
+  const now = new Date(), end = new Date(now); end.setHours(24, 0, 0, 0);
+  const s = Math.max(0, Math.floor((end - now) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return `New missions in ${h}h ${String(m).padStart(2,'0')}m`;
+}
+function openMissions(from){
+  msReturn = from; Sfx.click(); renderMissions(); showScreen('sMissions');
+  clearInterval(msTimerId);
+  msTimerId = setInterval(() => {
+    if (!$('sMissions').classList.contains('active')){ clearInterval(msTimerId); return; }
+    if (Store.data.daily && Store.data.daily.date !== dayStr()) renderMissions(); // midnight rollover
+    $('msTimer').textContent = fmtLeft();
+  }, 15000);
+}
+function renderMissions(){
+  const dl = Missions.ensure();
+  $('msTimer').textContent = fmtLeft();
+  $('msList').innerHTML = dl.list.map((m, i) => {
+    const def = Missions.def(m.id), pct = Math.min(100, m.prog / m.goal * 100);
+    const cls = m.claimed ? 'claimed' : m.done ? 'done' : '';
+    const btn = m.claimed ? `<button class="claim ok" disabled>✓ Done</button>`
+      : m.done ? `<button class="claim go" data-claim="${i}">Claim +${m.reward}</button>`
+      : `<button class="claim" disabled><span class="coin-ico"></span>${m.reward}</button>`;
+    return `<div class="ms ${cls}"><div class="ic">${def.icon}</div><div class="mid"><b>${esc(def.text(m.goal))}</b>` +
+      `<div class="prog"><i style="width:${pct}%"></i></div><small>${Math.floor(m.prog).toLocaleString()} / ${m.goal.toLocaleString()} · ${['Easy','Medium','Hard'][m.tier]}</small></div>${btn}</div>`;
+  }).join('');
+  const all = Missions.allClaimed();
+  $('msBonus').innerHTML = `<div class="ms ${dl.bonus ? 'claimed' : all ? 'done' : ''}"><div class="ic">🎁</div><div class="mid"><b>Finish all 3 missions</b><small>Daily bonus</small></div>` +
+    (dl.bonus ? `<button class="claim ok" disabled>✓ Done</button>` : all ? `<button class="claim go" data-bonus="1">Claim +${ALL_DONE_BONUS}</button>` : `<button class="claim" disabled><span class="coin-ico"></span>${ALL_DONE_BONUS}</button>`) + `</div>`;
+  const s = Streak.check();
+  $('msStreakTxt').textContent = `${s.count} day${s.count > 1 ? 's' : ''} in a row`;
+  $('msStreak').innerHTML = streakTiles();
+  const pend = Streak.pending();
+  $('btnMsDaily').classList.toggle('hidden', !pend);
+  if (pend) $('btnMsDaily').innerHTML = `🔥 Claim Day ${Streak.idx() + 1} reward: ${Streak.reward()} coins`;
+  document.querySelectorAll('#sMissions [data-claim]').forEach(b => b.onclick = () => { Missions.claim(+b.dataset.claim); renderMissions(); updateMissionBadge(); });
+  document.querySelectorAll('#sMissions [data-bonus]').forEach(b => b.onclick = () => { Missions.claimBonus(); renderMissions(); updateMissionBadge(); });
+}
+$('btnMissions').onclick = () => openMissions('sHome');
+$('msLine').onclick = () => openMissions('sOver');
+$('btnMsDaily').onclick = () => { const r = Streak.claim(); if (r){ Sfx.record(); toast(`🔥 +${r} streak coins!`); } renderMissions(); updateMissionBadge(); };
+$('btnMsBack').onclick = () => {
+  Sfx.click(); clearInterval(msTimerId);
+  if (msReturn === 'sOver'){ const n = Missions.claimable(); $('msLine').classList.toggle('hidden', n === 0); if (n) $('msLine').innerHTML = `🎯 ${n} reward${n > 1 ? 's' : ''} ready to claim <span class="mut">· Open</span>`; }
+  else refreshHome();
+  showScreen(msReturn);
+};
+
 /* ---------- Share ---------- */
 async function shareScore(){
   Sfx.click();
@@ -1779,7 +2030,9 @@ function boot(){
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
   applySteer(); applySound();
   resetWorld(Store.data.startLevel);
+  Missions.ensure();
   refreshHome();
+  if (Streak.pending()) openDaily();   // daily login reward first, then Home
   setupPWA();
   setTimeout(() => Online.flush(), 1500); // upload any score saved while offline
   requestAnimationFrame(ts => { lastTs = ts; frame(ts); });
