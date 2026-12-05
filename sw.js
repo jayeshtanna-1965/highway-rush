@@ -1,5 +1,5 @@
 // Highway Rush service worker: network-first, falls back to cache when offline.
-const CACHE = 'highway-rush-v2';
+const CACHE = 'highway-rush-v5';
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html'])).then(() => self.skipWaiting()));

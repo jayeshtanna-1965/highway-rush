@@ -9,7 +9,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Highway Rush">
 <meta name="description" content="Highway Rush - free endless car racing game. Dodge traffic, grab coins, go fast. Plays in your browser, no install.">
-<title>Highway Rush</title>
+<title>Highway Rush – Free Car Racing Game</title>
+<link rel="canonical" href="https://race.smallutility.in/">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<!-- Link preview for WhatsApp, Facebook, LinkedIn, X -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Highway Rush">
+<meta property="og:title" content="Highway Rush – Free Car Racing Game">
+<meta property="og:description" content="Dodge traffic, grab coins and race 3 rivals. Free in your phone browser – no download, no login.">
+<meta property="og:url" content="https://race.smallutility.in/">
+<meta property="og:image" content="https://race.smallutility.in/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Highway Rush – Free Car Racing Game">
+<meta name="twitter:description" content="Dodge traffic, grab coins and race 3 rivals. Free in your phone browser.">
+<meta name="twitter:image" content="https://race.smallutility.in/og-image.jpg">
 <style>
 /* =========================================================
    STYLES — dark premium theme
@@ -156,6 +172,13 @@ h2{margin:2px 0 14px;font-size:24px;letter-spacing:.06em;font-weight:900}
 .st.now{border-color:var(--amber);background:rgba(255,182,39,.14);box-shadow:0 0 16px rgba(255,182,39,.35)}
 .st.next{opacity:.5}
 .streak.big .st:last-child{grid-column:span 1;background:linear-gradient(135deg,rgba(255,182,39,.18),rgba(255,94,58,.12))}
+.presents{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:2px}
+.made-by{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;
+  align-items:center;gap:3px;font-size:13px;color:var(--muted)}
+.made-by b.brand-name{color:var(--text)}
+.made-by .heart{color:#ff4d6d;display:inline-block;animation:beat 1.2s infinite}
+.made-by small{font-size:11px;color:#5d6b8a;letter-spacing:.04em}
+@keyframes beat{0%,60%,100%{transform:scale(1)}30%{transform:scale(1.25)}}
 .mode-row .btn.big{font-size:19px;min-height:62px;margin:0}
 .race-bar{flex:1;min-width:110px;height:24px;position:relative;background:rgba(8,14,32,.55);border-radius:12px;
   border:1px solid rgba(255,255,255,.06)}
@@ -278,6 +301,7 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
   <!-- ===== HOME ===== -->
   <section class="screen active" id="sHome">
     <div class="panel">
+      <div class="presents" id="brandPresents"></div>
       <div class="logo"><span class="l1">HIGHWAY</span><span class="l2">RUSH</span></div>
       <p class="tag">Dodge traffic · Grab coins · Go fast</p>
       <div class="stats">
@@ -296,7 +320,7 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
       </div>
       <div class="row2">
         <button class="btn ghost" id="btnMissions">🎯 Missions<span class="badge hidden" id="msBadge">0</span></button>
-        <button class="btn ghost" id="btnLb">🏆 Leaderboard</button>
+        <button class="btn ghost" id="btnLb">🏆 Top 50</button>
       </div>
       <div class="row2">
         <button class="btn ghost" id="btnGarage">🚗 Garage</button>
@@ -304,6 +328,7 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
       </div>
       <button class="btn ghost" id="btnHow">❓ How to Play</button>
       <button class="btn amber hidden" id="btnInstall">⬇ Install App</button>
+      <div class="made-by"><span>Made with <b class="heart">❤</b> by <b class="brand-name"></b></span><small class="brand-site"></small></div>
     </div>
   </section>
 
@@ -338,6 +363,7 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
       <div class="set-row"><span>📳 Vibration</span><button class="switch" id="swVibe" aria-label="Vibration"></button></div>
       <button class="btn danger" id="btnReset" style="margin-top:14px">Reset progress</button>
       <button class="btn ghost" data-back>← Back</button>
+      <div class="foot" id="brandVersion"></div>
     </div>
   </section>
 
@@ -381,6 +407,7 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
         <button class="btn" id="btnRcShare">📤 Share</button>
         <button class="btn ghost" id="btnRcHome">⌂ Home</button>
       </div>
+      <div class="foot brand-site"></div>
     </div>
   </section>
 
@@ -463,7 +490,7 @@ input.txt:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,229,255,.1
         <button class="btn amber" id="btnShare">📤 Share</button>
         <button class="btn ghost" id="btnHome2">⌂ Home</button>
       </div>
-      <div class="foot">Highway Rush</div>
+      <div class="foot brand-site"></div>
     </div>
   </section>
 
@@ -520,7 +547,14 @@ const CONFIG = {
   raceCrashSlow: 0.5,     // speed multiplier on a crash (no lives lost in a race)
   raceCrashStun: 1.2,     // blink time after a race crash
   raceStartLine: 10,      // meters: visual start line ahead of the grid
-  raceRewards: [300, 150, 80, 30] // coins for 1st..4th
+  raceRewards: [300, 150, 80, 30], // coins for 1st..4th
+  // Branding (V5) — edit these lines to change what players see
+  brand: {
+    presents: 'smallutility.in presents',   // small line above the logo
+    madeBy:   'Jayesh Tanna',               // "Made with ❤️ by ..."
+    url:      'https://race.smallutility.in', // link used when players share
+    version:  'v5'
+  }
 };
 // Computer-driven rivals: skill is pace vs the race speed curve
 const RIVALS = [
@@ -2211,7 +2245,7 @@ $('btnMsBack').onclick = () => {
 /* ---------- Share ---------- */
 async function shareScore(){
   Sfx.click();
-  const url = location.href.split('#')[0];
+  const url = CONFIG.brand.url || location.href.split('#')[0];
   const text = G.shareText || `I scored ${G.lastScore.toLocaleString()} in Highway Rush 🏎️💨 Can you beat me?`;
   if (navigator.share){
     try { await navigator.share({ title:'Highway Rush', text, url }); return; }
@@ -2299,14 +2333,23 @@ function makeIcon(size){
   drawCar(c, size*.5, size*.53, size*.3, size*.55, CARS[0], {});
   return cv.toDataURL('image/png');
 }
+function applyBrand(){
+  const b = CONFIG.brand, site = (b.url || '').replace(/^https?:\/\//, '');
+  $('brandPresents').textContent = b.presents || '';
+  document.querySelectorAll('.brand-name').forEach(e => e.textContent = b.madeBy);
+  document.querySelectorAll('.brand-site').forEach(e => e.textContent = site);
+  $('brandVersion').textContent = `Highway Rush ${b.version} · Made by ${b.madeBy}`;
+}
 let installEvt = null;
 function setupPWA(){
   try {
-    const i192 = makeIcon(192), i512 = makeIcon(512);
     const add = (rel, href, extra) => { const l = document.createElement('link'); l.rel = rel; l.href = href; Object.assign(l, extra || {}); document.head.appendChild(l); };
-    add('icon', i192); add('apple-touch-icon', i192);
     const base = location.href.split('#')[0].split('?')[0];
     const scope = base.substring(0, base.lastIndexOf('/') + 1);
+    // hosted: use the icon files deployed next to this page; opened as a local file: draw icons in the browser
+    const hosted = /^https?:$/.test(location.protocol);
+    const i192 = hosted ? scope + 'icon-192.png' : makeIcon(192), i512 = hosted ? scope + 'icon-512.png' : makeIcon(512);
+    if (!hosted){ add('icon', i192); add('apple-touch-icon', i192); }
     const manifest = {
       name:'Highway Rush', short_name:'Highway Rush', description:'Endless highway car racing game',
       start_url: base, scope, display:'standalone', orientation:'portrait',
@@ -2348,7 +2391,7 @@ function boot(){
   if (window.ResizeObserver) new ResizeObserver(resize).observe($('stage'));
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
-  applySteer(); applySound();
+  applySteer(); applySound(); applyBrand();
   resetWorld(Store.data.startLevel);
   Missions.ensure();
   refreshHome();
